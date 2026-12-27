@@ -48,7 +48,11 @@ describe('topic drift check', () => {
   });
 
   test('fails and names the key when a tile is deleted', () => {
-    edit(dir, 'client/src/features/tiles.js', (s) => s.replace(/^\s*\{ key: 'bearings',.*\n/m, ''));
+    edit(dir, 'client/src/features/tiles.js', (s) => {
+      const updated = s.replace(/(['"])bearings\1/, "'deleted-bearings'");
+      expect(updated).not.toBe(s);
+      return updated;
+    });
     const r = run(dir);
     expect(r.code).toBe(1);
     expect(r.out).toMatch(/"bearings" is in modeMap but has no home tile/);
